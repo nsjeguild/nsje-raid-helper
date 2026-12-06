@@ -1,0 +1,29 @@
+name: Release
+
+# Jeder Tag "vX.Y.Z" enthält im Ordner release/ das fertige Addon-ZIP + release.json.
+# Daraus wird hier ein GitHub-Release (für WowUp: "Mit URL installieren").
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          ls release/*.zip release/release.json
+          gh release create "$TAG" release/*.zip release/release.json \
+            --title "NSJE Raid Helper $TAG" \
+            --notes "Neue Version des NSJE Raid Helper (WoW: Forever). Installation über CurseForge oder WowUp." \
+            --latest
